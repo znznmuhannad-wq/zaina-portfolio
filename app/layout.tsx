@@ -14,6 +14,7 @@ export const metadata: Metadata = {
   },
   icons: {
     icon: siteConfig.favicon,
+    apple: '/apple-touch-icon.png',
   },
   openGraph: {
     type: 'website',
@@ -45,15 +46,11 @@ export default function RootLayout({
   return (
     <html lang="en" className="scroll-smooth">
       <head>
-        {/* Preconnect / dns-prefetch to the media CDNs. Fonts are now self-hosted
-            (app/fonts.css + /public/fonts), so the Google Fonts CDN is no longer used. */}
-        <link rel="preconnect" href="https://i.ibb.co" />
-        <link rel="dns-prefetch" href="https://i.ibb.co" />
         {/* Preload the LCP hero image for a faster Largest Contentful Paint. */}
         <link
           rel="preload"
           as="image"
-          href="https://i.ibb.co/zHVQT1S9/00.png"
+          href="/images/avatar-hero.webp"
           fetchPriority="high"
         />
         <Script
