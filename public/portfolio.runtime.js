@@ -446,11 +446,6 @@ function initIcons(container) {
                 desc:  'A virtual home furniture store designed and developed by me. Built using HTML, CSS, and JavaScript. I handled the UX/UI design and front-end development.',
             },
             {
-                url:   'https://yousef-salman.com/',
-                title: 'Yousef Salman Portfolio',
-                desc:  'A portfolio website designed and developed by me with backend integration and database functionality. I handled the UX/UI design and full development process.',
-            },
-            {
                 url:   window.location.href.split('#')[0],
                 title: 'Z Creative Studio',
                 desc:  'My personal creative portfolio — designed and developed entirely by me, from concept to code.',
