@@ -4,7 +4,6 @@ import Footer from '@/components/layout/Footer';
 import Hero from '@/components/sections/Hero';
 import About from '@/components/sections/About';
 import Skills from '@/components/sections/Skills';
-import Tools from '@/components/sections/Tools';
 import SocialDesignHero from '@/components/sections/SocialDesignHero';
 import WebCta from '@/components/sections/WebCta';
 import HighlightedProjects from '@/components/sections/HighlightedProjects';
@@ -17,35 +16,33 @@ import PackagingProjects from '@/components/sections/PackagingProjects';
 import BrandingProjects from '@/components/sections/BrandingProjects';
 import SocialMediaProjects from '@/components/sections/SocialMediaProjects';
 import GameSection from '@/components/sections/GameSection';
-import Education from '@/components/sections/Education';
 import Contact from '@/components/sections/Contact';
 import Modal from '@/components/overlays/Modal';
 
-// Section order is preserved exactly as the legacy <body> to keep the negative
-// margins, z-index stacking and anchor navigation identical.
+// Work comes first, then the person behind it. Two rules to keep when moving things:
+// the folder sections (WebProjects … PlasticArt) open right under Portfolio, and
+// Skills tucks under the About sheet with a negative margin, so those stay together.
 export default function Home() {
   return (
     <>
       <Navbar />
       <MobileMenu />
       <Hero />
+      <HighlightedProjects />
+      <WebCta />
+      <SocialDesignHero />
+      <Portfolio />
+      <WebProjects />
+      <BrandingProjects />
+      <PackagingProjects />
+      <SocialMediaProjects />
+      <VideoProjects />
+      <PlasticArt />
+      <BrandIdentity />
       <About />
       <Skills />
-      <Tools />
-      <SocialDesignHero />
-      <WebCta />
-      <HighlightedProjects />
-      <BrandIdentity />
-      <Portfolio />
-      <PlasticArt />
-      <VideoProjects />
-      <WebProjects />
-      <PackagingProjects />
-      <BrandingProjects />
-      <SocialMediaProjects />
       <GameSection />
       <Modal />
-      <Education />
       <Contact />
       <Footer />
     </>

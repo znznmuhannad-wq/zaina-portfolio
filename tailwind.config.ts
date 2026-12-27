@@ -27,7 +27,7 @@ const config: Config = {
         coral: '#E36A67',
         warm_beige: '#F5EFE6',
         charcoal: '#2C2C2C',
-        subtitle_beige: '#8A7E72',
+        subtitle_beige: '#6E6358',
       },
       fontFamily: {
         space: ['Space Grotesk', 'sans-serif'],

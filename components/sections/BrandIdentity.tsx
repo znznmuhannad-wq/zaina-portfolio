@@ -108,17 +108,16 @@ export default function BrandIdentity() {
     >
       <div className="container mx-auto">
         {/* Header */}
-        <div className="reveal text-center max-w-3xl mx-auto mb-10 md:mb-14">
-          <h3 className="text-xs sm:text-sm uppercase tracking-widest font-bold mb-4 text-teal_primary">
-            Brand Identity
-          </h3>
-          <h2 className="font-space font-bold text-3xl sm:text-4xl md:text-5xl lg:text-6xl text-charcoal leading-tight mb-5">
-            Z Creative Studio — Brand Book
+        <div className="reveal head-row mb-8 md:mb-10">
+          <div>
+          <p className="text-xs sm:text-sm uppercase tracking-widest font-bold mb-2 text-subtitle_beige">
+            My own brand
+          </p>
+          <h2 className="fluid-h2-section font-space font-bold text-charcoal mb-3">
+            Z Creative Studio Brand Book
           </h2>
-          <p className="font-inter text-sm md:text-base text-subtitle_beige leading-relaxed">
-            My own complete visual identity system — a 39-page guide covering the logo philosophy,
-            colour palette, typography, patterns and real product mockups. Real creativity starts
-            with chaos but ends with a system.
+          <p className="fluid-body text-subtitle_beige leading-relaxed max-w-2xl">
+            The logo, colours, type, patterns and mockups, in a 39-page guide. Tap a page to see it full size.
           </p>
 
           {brandBookUrl && (
@@ -146,6 +145,15 @@ export default function BrandIdentity() {
               Download Brand Book
             </a>
           )}
+          </div>
+          <div className="row-nav">
+            <button type="button" onClick={() => scrollByCards(-1)} aria-label="Previous brand pages" className="round-arrow">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6" /></svg>
+            </button>
+            <button type="button" onClick={() => scrollByCards(1)} aria-label="Next brand pages" className="round-arrow">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6" /></svg>
+            </button>
+          </div>
         </div>
 
         {/* Carousel */}
@@ -169,7 +177,7 @@ export default function BrandIdentity() {
                   alt={`Z Creative Studio brand book — page ${i + 1}`}
                   width={1440}
                   height={810}
-                  loading={i < 3 ? 'eager' : 'lazy'}
+                  loading="lazy"
                   decoding="async"
                   draggable={false}
                   className="w-full h-auto aspect-video object-cover select-none"
@@ -177,24 +185,6 @@ export default function BrandIdentity() {
               </button>
             ))}
           </div>
-
-          {/* Arrows (desktop) */}
-          <button
-            type="button"
-            onClick={() => scrollByCards(-1)}
-            aria-label="Previous brand pages"
-            className="hidden md:flex absolute -left-3 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-white/90 backdrop-blur border border-sage/40 shadow-md items-center justify-center text-charcoal hover:bg-teal_primary hover:text-white transition-colors"
-          >
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6" /></svg>
-          </button>
-          <button
-            type="button"
-            onClick={() => scrollByCards(1)}
-            aria-label="Next brand pages"
-            className="hidden md:flex absolute -right-3 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-white/90 backdrop-blur border border-sage/40 shadow-md items-center justify-center text-charcoal hover:bg-teal_primary hover:text-white transition-colors"
-          >
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6" /></svg>
-          </button>
         </div>
       </div>
 

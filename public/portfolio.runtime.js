@@ -6,12 +6,6 @@
    as before. Loaded via next/script (afterInteractive).
    ========================================================================= */
 
-        // Smart icon init — only process un-rendered icons
-function initIcons(container) {
-    const target = container || document;
-    lucide.createIcons({ attrs: { class: ['lucide'] }, nameAttr: 'data-lucide' });
-};
-
         // ── Al Ameed Cinema Drag-Scroll ───────────────────────────
         (function() {
             function initAmeedScroll() {
@@ -138,10 +132,6 @@ function initIcons(container) {
             makeCarousel({ carouselId:'u20Carousel', trackId:'u20Track', counterId:'u20Counter', dotsSelector:'#u20Dots', prevId:'u20Prev', nextId:'u20Next', slideClass:'petra-slide', dotClass:'petra-dot', autoDelay:5000 });
         }
 
-        function initAmeedCarousel() {
-            makeCarousel({ carouselId:'ameedCarousel', trackId:'ameedCarouselTrack', counterId:'ameedCarouselCounter', dotsSelector:'#ameedCarouselDots', prevId:'ameedPrev', nextId:'ameedNext', slideClass:'ameed-slide', dotClass:'ameed-dot', autoDelay:6000 });
-        }
-
         // ── Staggered IntersectionObserver for case blocks + dl cards ──
         function initCardAnimations() {
             if (!('IntersectionObserver' in window)) {
@@ -164,8 +154,8 @@ function initIcons(container) {
         }
 
         document.readyState === 'loading'
-            ? document.addEventListener('DOMContentLoaded', () => { initPetraCarousel(); initAmeedCarousel(); initU20Carousel(); initCardAnimations(); })
-            : (initPetraCarousel(), initAmeedCarousel(), initU20Carousel(), initCardAnimations());
+            ? document.addEventListener('DOMContentLoaded', () => { initPetraCarousel(); initU20Carousel(); initCardAnimations(); })
+            : (initPetraCarousel(), initU20Carousel(), initCardAnimations());
 
         function reveal() {
             // Only query elements that haven't been revealed yet to save memory
@@ -187,6 +177,7 @@ window.addEventListener("scroll", () => {
     }
 }, { passive: true });// passive: true prevents scroll blocking
         
+        reveal();
         window.addEventListener("load", reveal);
  
         // ── Mobile menu ────────────────────────────────────────────
@@ -196,36 +187,79 @@ window.addEventListener("scroll", () => {
             link.onclick = () => { document.getElementById('mobile-menu').style.display = 'none'; };
         });
  
-        // ── Folder toggle ──────────────────────────────────────────
-        function toggleFolder(el) {
-            el.classList.toggle('open');
+        // ── Portfolio folders: one open at a time ──────────────────
+        const FOLDERS = ['web-projects', 'branding-projects', 'packaging-projects', 'social-media-projects', 'video-projects', 'plastic-art-section'];
+        const folderReady = {};
+        let folderTimer = 0;
+        function shutFolder(id) {
+            const el = document.getElementById(id);
+            if (!el) return;
+            el.querySelectorAll('video').forEach(v => v.pause());
+            el.classList.add('hidden');
+        }
+        // init runs once per folder, so carousels never collect a second set of listeners
+        // Film covers load when their section opens, so the first visit stays light
+        function showPosters(root) {
+            root.querySelectorAll('video[data-poster]').forEach(v => { v.poster = v.dataset.poster; v.removeAttribute('data-poster'); });
+        }
+        function openFolder(id, init) {
+            clearTimeout(folderTimer);
+            FOLDERS.forEach(f => { if (f !== id) shutFolder(f); });
+            const section = document.getElementById(id);
+            section.classList.remove('hidden');
+            showPosters(section);
+            if (init && !folderReady[id]) { folderReady[id] = true; init(section); }
+            section.querySelectorAll('.reveal').forEach(el => el.classList.add('active'));
+            section.scrollIntoView({ behavior: 'smooth' });
+        }
+        function closeFolder(id) {
+            document.getElementById('portfolio').scrollIntoView({ behavior: 'smooth' });
+            clearTimeout(folderTimer);
+            folderTimer = setTimeout(() => shutFolder(id), 600);
         }
 
-        // ── Section show/hide helpers ──────────────────────────────
-        function hideVideoProjects() {
-            const section = document.getElementById('video-projects');
-            document.getElementById('portfolio').scrollIntoView({ behavior: 'smooth' });
-            setTimeout(() => {
-                // Pause all carousel videos when closing
-                const track = document.getElementById('vcineTrack');
-                if (track) track.querySelectorAll('.vcine-vid').forEach(v => v.pause());
-                section.classList.add('hidden');
-            }, 600);
+        function showWebProjects() {
+            openFolder('web-projects');
         }
+        function hideWebProjects() { closeFolder('web-projects'); }
+
+        function showBrandingProjects() {
+            openFolder('branding-projects', () => [['brU20', 5000], ['brU17', 6000], ['brPetra', 5500]].forEach(([k, delay]) =>
+                makeCarousel({ carouselId: k + 'Carousel', trackId: k + 'Track', counterId: k + 'Counter', dotsSelector: '#' + k + 'Dots', prevId: k + 'Prev', nextId: k + 'Next', slideClass: 'petra-slide', dotClass: 'petra-dot', autoDelay: delay })));
+        }
+        function hideBrandingProjects() { closeFolder('branding-projects'); }
+
+        function showPackagingProjects() {
+            openFolder('packaging-projects', () => makeCarousel({ carouselId: 'packagingCarousel', trackId: 'packagingTrack', counterId: 'packCounter', dotsSelector: '#packDots', prevId: 'packPrev', nextId: 'packNext', slideClass: 'petra-slide', dotClass: 'petra-dot', autoDelay: 5000 }));
+        }
+        function hidePackagingProjects() { closeFolder('packaging-projects'); }
+
+        function showSocialMediaProjects() { openFolder('social-media-projects', () => setTimeout(initSmCarousel, 80)); }
+        function hideSocialMediaProjects() { closeFolder('social-media-projects'); }
+
+        function showVideoProjects() {
+            openFolder('video-projects', () => setTimeout(initVideoCinema, 100));
+            if (window._vcineResume) setTimeout(window._vcineResume, 100);
+        }
+        function hideVideoProjects() { closeFolder('video-projects'); }
 
         // ── Social Media Carousel ──────────────────────────────
         function initSmCarousel() {
             const track   = document.getElementById('smTrack');
             const prevBtn = document.getElementById('smPrev');
             const nextBtn = document.getElementById('smNext');
-            if (!track) return;
+            if (!track || track.dataset.ready) return;
+            track.dataset.ready = '1';
 
             let currentX = 0, targetX = 0, rafId = null;
             let isDragging = false, dragStartX = 0, dragStartCX = 0;
             let touchStartX = 0, touchStartCX = 0;
 
             function clamp(v, lo, hi) { return Math.min(Math.max(v, lo), hi); }
-            function maxScroll() { return Math.max(0, track.scrollWidth - track.parentElement.clientWidth); }
+            function maxScroll() {
+                const box = track.parentElement, cs = getComputedStyle(box);
+                return Math.max(0, track.scrollWidth - (box.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight)));
+            }
 
             function animateTo(x) {
                 targetX = clamp(x, 0, maxScroll());
@@ -262,84 +296,24 @@ window.addEventListener("scroll", () => {
                 track.style.transform = 'translateX(' + (-currentX) + 'px)';
             }, { passive: true });
             track.addEventListener('touchend', () => { targetX = currentX; });
-        }
 
-        function showSocialMediaProjects() {
-            const section = document.getElementById('social-media-projects');
-            // Hide other open showcase sections
-            document.getElementById('video-projects').classList.add('hidden');
-            document.getElementById('web-projects').classList.add('hidden');
-            document.getElementById('packaging-projects').classList.add('hidden');
-            document.getElementById('portfolio').scrollIntoView({ behavior: 'smooth' });
-            setTimeout(() => {
-                section.classList.remove('hidden');
-                reveal();
-                section.scrollIntoView({ behavior: 'smooth' });
-                // Smart icon init — only process un-rendered icons
-function initIcons(container) {
-    const target = container || document;
-    lucide.createIcons({ attrs: { class: ['lucide'] }, nameAttr: 'data-lucide' });
-};
-                setTimeout(initSmCarousel, 80);
-            }, 400);
-        }
-
-        function hideSocialMediaProjects() {
-            const section = document.getElementById('social-media-projects');
-            document.getElementById('portfolio').scrollIntoView({ behavior: 'smooth' });
-            setTimeout(() => { section.classList.add('hidden'); }, 600);
-        }
-
-        function showPackagingProjects() {
-            const section = document.getElementById('packaging-projects');
-            ['video-projects','web-projects','social-media-projects','plastic-art-section'].forEach(id => {
-                const el = document.getElementById(id);
-                if (el) el.classList.add('hidden');
-            });
-            document.getElementById('portfolio').scrollIntoView({ behavior: 'smooth' });
-            setTimeout(() => {
-                section.classList.remove('hidden');
-                reveal();
-                section.scrollIntoView({ behavior: 'smooth' });
-                // Smart icon init — only process un-rendered icons
-function initIcons(container) {
-    const target = container || document;
-    lucide.createIcons({ attrs: { class: ['lucide'] }, nameAttr: 'data-lucide' });
-};
-                // Init packaging carousel
-                makeCarousel({ carouselId:'packagingCarousel', trackId:'packagingTrack', counterId:'packCounter', dotsSelector:'#packDots', prevId:'packPrev', nextId:'packNext', slideClass:'petra-slide', dotClass:'petra-dot', autoDelay:5000 });
-            }, 400);
-        }
-        function hidePackagingProjects() {
-            document.getElementById('portfolio').scrollIntoView({ behavior: 'smooth' });
-            setTimeout(() => { document.getElementById('packaging-projects').classList.add('hidden'); }, 600);
-        }
-
-        function showWebProjects() {
-            const section = document.getElementById('web-projects');
-            document.getElementById('video-projects').classList.add('hidden');
-            document.getElementById('social-media-projects').classList.add('hidden');
-            document.getElementById('plastic-art-section').classList.add('hidden');
-            document.getElementById('packaging-projects').classList.add('hidden');
-            document.getElementById('portfolio').scrollIntoView({ behavior: 'smooth' });
-            setTimeout(() => {
-                section.classList.remove('hidden');
-                // Lazy-load the external preview iframes only when the section is
-                // first opened (avoids loading full third-party sites on page load).
-                section.querySelectorAll('iframe[data-src]').forEach(f => {
-                    if (!f.getAttribute('src') || f.getAttribute('src') === 'about:blank') {
-                        f.setAttribute('src', f.getAttribute('data-src'));
-                    }
-                });
-                reveal();
-                section.scrollIntoView({ behavior: 'smooth' });
-            }, 400);
-        }
-
-        function hideWebProjects() {
-            const section = document.getElementById('web-projects');
-            document.getElementById('portfolio').scrollIntoView({ behavior: 'smooth' });
-            setTimeout(() => { section.classList.add('hidden'); }, 600);
+            // Video cards: load and play only while on screen, open full view on tap (not after a drag)
+            const vids = track.querySelectorAll('.sm-card video');
+            if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                const vo = new IntersectionObserver(es => es.forEach(en => {
+                    const v = en.target;
+                    if (en.isIntersecting) {
+                        if (!v.src) v.src = videoSources[+v.closest('.sm-card').dataset.video];
+                        v.play().catch(() => {});
+                    } else v.pause();
+                }), { threshold: 0.4 });
+                vids.forEach(v => vo.observe(v));
+            }
+            let downX = 0;
+            track.addEventListener('pointerdown', e => { downX = e.clientX; });
+            const openCard = card => { vids.forEach(v => v.pause()); window.openModal('video', +card.dataset.video); };
+            track.addEventListener('click', e => { const c = e.target.closest('[data-video]'); if (c && Math.abs(e.clientX - downX) < 8) openCard(c); });
+            track.addEventListener('keydown', e => { const c = e.target.closest('[data-video]'); if (c && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openCard(c); } });
         }
 
         // ── Mini game (Deadline Dash) — always-visible section above Education ──
@@ -355,11 +329,6 @@ function initIcons(container) {
             s.onload = () => window.DeadlineDash.mount(stage);
             document.body.appendChild(s);
         }
-        // "Mini Game" folder: jump down to the game section
-        function showGameSection() {
-            loadDeadlineDash();
-            document.getElementById('game-section').scrollIntoView({ behavior: 'smooth', block: 'start' });
-        }
         (function () {
             const section = document.getElementById('game-section');
             if (!section) return;
@@ -370,72 +339,33 @@ function initIcons(container) {
             obs.observe(section);
         })();
 
-        // ── Branding showcase (WAFF U20 + U17 identities) ──
-        let brandingCarouselsReady = false;
-        function showBrandingProjects() {
-            const section = document.getElementById('branding-projects');
-            ['video-projects','web-projects','social-media-projects','plastic-art-section','packaging-projects'].forEach(id => { const el = document.getElementById(id); if (el) el.classList.add('hidden'); });
-            document.getElementById('portfolio').scrollIntoView({ behavior: 'smooth' });
-            setTimeout(() => {
-                section.classList.remove('hidden');
-                reveal();
-                section.scrollIntoView({ behavior: 'smooth' });
-                if (!brandingCarouselsReady) {
-                    brandingCarouselsReady = true;
-                    makeCarousel({ carouselId:'brU20Carousel', trackId:'brU20Track', counterId:'brU20Counter', dotsSelector:'#brU20Dots', prevId:'brU20Prev', nextId:'brU20Next', slideClass:'petra-slide', dotClass:'petra-dot', autoDelay:5000 });
-                    makeCarousel({ carouselId:'brU17Carousel', trackId:'brU17Track', counterId:'brU17Counter', dotsSelector:'#brU17Dots', prevId:'brU17Prev', nextId:'brU17Next', slideClass:'petra-slide', dotClass:'petra-dot', autoDelay:6000 });
-                }
-            }, 400);
-        }
-        function hideBrandingProjects() {
-            document.getElementById('portfolio').scrollIntoView({ behavior: 'smooth' });
-            setTimeout(() => { document.getElementById('branding-projects').classList.add('hidden'); }, 600);
-        }
-        // Opening any other folder closes the Branding showcase (the older showcases only know about each other)
-        document.addEventListener('click', e => {
-            const folder = e.target.closest('.folder');
-            if (!folder || folder.closest('[data-folder="branding"]')) return;
-            const section = document.getElementById('branding-projects');
-            if (section) section.classList.add('hidden');
-        }, true);
-
-        // ── Portfolio folder filter ────────────────────────────────
-        document.querySelectorAll('.filter-btn-folder').forEach(btn => {
-            btn.onclick = () => {
-                document.querySelectorAll('.filter-btn-folder').forEach(b => b.classList.remove('active'));
-                btn.classList.add('active');
-                const filter = btn.getAttribute('data-filter');
-                document.querySelectorAll('.folder-wrap').forEach(wrap => {
-                    if (filter === 'all' || wrap.dataset.cat === filter) {
-                        wrap.classList.remove('hidden');
-                    } else {
-                        wrap.classList.add('hidden');
-                    }
-                });
-            };
-        });
-
         // ── MODAL / LIGHTBOX SYSTEM ───────────────────────────────
+        // Same order as the Videography folder (0-19), then the films that only appear in the Social Media folder
         const videoSources = [
-            '/videos/waff-mental-health-day.mp4',
-            '/videos/waff-intro.mp4',
+            '/videos/shoft-kalam.mp4',
+            '/videos/petra-chocolate-unwrap.mp4',
             '/videos/waff-u17-branding.mp4',
-            '/videos/pa8t76.mp4',
-            '/videos/2o1zfh.mp4',
-            '/videos/g2efjs.mp4',
-            '/videos/jm1myj.mp4',
-            '/videos/1gt1z1.mp4',
+            '/videos/x1vkd5.mp4',
+            '/videos/waff-mental-health-day.mp4',
+            '/videos/wd82z3.mp4',
+            '/videos/93n59s.mp4',
+            '/videos/waff-intro.mp4',
             '/videos/yh28as.mp4',
+            '/videos/22ulfd.mp4',
+            '/videos/g2efjs.mp4',
+            '/videos/czr2jr.mp4',
+            '/videos/pa8t76.mp4',
+            '/videos/jm1myj.mp4',
             '/videos/efjltu.mp4',
             '/videos/93ka56.mp4',
-            '/videos/wd82z3.mp4',
-            '/videos/22ulfd.mp4',
-            '/videos/x1vkd5.mp4',
+            '/videos/2o1zfh.mp4',
             '/videos/sgsour.mp4',
-            '/videos/93n59s.mp4',
             '/videos/g48z06.mp4',
-            '/videos/czr2jr.mp4',
-            '/videos/2pe51e.mp4',
+            '/videos/1gt1z1.mp4',
+            '/videos/petra-chocolate-film.mp4',
+            '/videos/petra-chocolate-flavours.mp4',
+            '/videos/z-creative-website-reel.mp4',
+            '/videos/deadline-dash-trailer.mp4',
         ];
 
         // Web projects data — used by the modal iframe viewer
@@ -444,11 +374,6 @@ function initIcons(container) {
                 url:   'https://lamsaa-z.netlify.app/',
                 title: 'Lamsaa',
                 desc:  'A virtual home furniture store designed and developed by me. Built using HTML, CSS, and JavaScript. I handled the UX/UI design and front-end development.',
-            },
-            {
-                url:   window.location.href.split('#')[0],
-                title: 'Z Creative Studio',
-                desc:  'My personal creative portfolio — designed and developed entirely by me, from concept to code.',
             },
             {
                 url:   'https://lustraden.netlify.app/',
@@ -588,16 +513,6 @@ document.getElementById('modal-media-container').addEventListener('touchend', e 
         }
     }
 }, { passive: true });
-        document.getElementById('modal-media-container').addEventListener('touchend', e => {
-            const dx = e.changedTouches[0].screenX - touchStartX;
-            const dy = e.changedTouches[0].screenY - touchStartY;
-            if (Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 44) {
-                if (document.getElementById('showcase-modal').classList.contains('open')) {
-                    modalNav(dx < 0 ? 1 : -1);
-                }
-            }
-        }, { passive: true });
-
         // Hover-preview: play muted on mouse enter, pause on leave (desktop only)
         if (window.matchMedia('(hover: hover)').matches) {
             document.querySelectorAll('.video-thumb-wrap video').forEach(v => {
@@ -660,7 +575,10 @@ document.getElementById('modal-media-container').addEventListener('touchend', e 
             };
 
             // Factory: create a mute button and inject into a container element
+            // films without a sound track get no sound button
+            const SILENT = ['/videos/shoft-kalam.mp4', '/videos/petra-chocolate-film.mp4', '/videos/petra-chocolate-flavours.mp4'];
             window.makeMuteBtn = function(container) {
+                if (SILENT.includes(container.dataset.src)) return;
                 if (container.querySelector('.vid-mute-btn')) return; // already has one
                 const btn = document.createElement('button');
                 btn.className = 'vid-mute-btn';
@@ -692,7 +610,7 @@ document.getElementById('modal-media-container').addEventListener('touchend', e 
                         modalVideo.muted = false;
                         modalMuteBtn.setAttribute('data-muted', 'false');
                         modalMuteBtn.setAttribute('aria-label', 'Mute video');
-                        modalMuteBtn.style.display = 'flex';
+                        modalMuteBtn.style.display = SILENT.includes(document.getElementById('modal-video-src').getAttribute('src')) ? 'none' : 'flex';
                         currentUnmuted = { video: modalVideo, btn: modalMuteBtn };
                     } else {
                         modalMuteBtn.style.display = 'none';
@@ -719,7 +637,7 @@ document.getElementById('modal-media-container').addEventListener('touchend', e 
                         modalVideo.muted = false;
                         modalMuteBtn.setAttribute('data-muted', 'false');
                         modalMuteBtn.setAttribute('aria-label', 'Mute video');
-                        modalMuteBtn.style.display = 'flex';
+                        modalMuteBtn.style.display = SILENT.includes(document.getElementById('modal-video-src').getAttribute('src')) ? 'none' : 'flex';
                         currentUnmuted = { video: modalVideo, btn: modalMuteBtn };
                     } else {
                         modalMuteBtn.style.display = 'none';
@@ -751,7 +669,7 @@ document.getElementById('modal-media-container').addEventListener('touchend', e 
         // ── PLASTIC ART SKETCHBOOK ────────────────────────────────
         (function() {
             const ARTWORKS = [
-                '/images/nsY4Q0mw.webp',
+                '/images/art-green-eye.webp',
                 '/images/S1ksXTv.webp',
                 '/images/Fkkwf7Fp.webp',
                 '/images/hJJBGswy.webp',
@@ -900,31 +818,10 @@ document.getElementById('modal-media-container').addEventListener('touchend', e 
 
             // Show / hide
             window.showPlasticArt = function() {
-                const section = document.getElementById('plastic-art-section');
-                // Close other open sections
-                ['video-projects','web-projects','social-media-projects'].forEach(id => {
-                    const el = document.getElementById(id);
-                    if (el) el.classList.add('hidden');
-                });
-                document.getElementById('portfolio').scrollIntoView({ behavior: 'smooth' });
-                setTimeout(() => {
-                    section.classList.remove('hidden');
-                    reveal();
-                    section.scrollIntoView({ behavior: 'smooth' });
-                    // Smart icon init — only process un-rendered icons
-function initIcons(container) {
-    const target = container || document;
-    lucide.createIcons({ attrs: { class: ['lucide'] }, nameAttr: 'data-lucide' });
-};
-                    init();
-                }, 400);
+                openFolder('plastic-art-section', init);
             };
 
-            window.hidePlasticArt = function() {
-                const section = document.getElementById('plastic-art-section');
-                document.getElementById('portfolio').scrollIntoView({ behavior: 'smooth' });
-                setTimeout(() => { section.classList.add('hidden'); }, 600);
-            };
+            window.hidePlasticArt = function() { closeFolder('plastic-art-section'); };
         })();
 
         // ── Performance: pause CSS animations when off-screen ────
@@ -1214,6 +1111,12 @@ function initIcons(container) {
             });
         }
 
+        window._vcineResume = () => {
+            currentOffset = targetOffset = offsetFor(allIndex);
+            track.style.transform = 'translateX(' + currentOffset + 'px)';
+            manageVideo();
+        };
+
         // ── 15. Init — defer by two rAFs so layout is fully painted ──
         requestAnimationFrame(() => {
             requestAnimationFrame(() => {
@@ -1224,28 +1127,6 @@ function initIcons(container) {
                 manageVideo();
             });
         });
-        }
-
-        // Override showVideoProjects to init carousel each time
-        function showVideoProjects() {
-            const section = document.getElementById('video-projects');
-            document.getElementById('web-projects').classList.add('hidden');
-            document.getElementById('social-media-projects').classList.add('hidden');
-            document.getElementById('portfolio').scrollIntoView({ behavior: 'smooth' });
-            setTimeout(() => {
-                section.classList.remove('hidden');
-                reveal();
-                section.scrollIntoView({ behavior: 'smooth' });
-                // Smart icon init — only process un-rendered icons
-function initIcons(container) {
-    const target = container || document;
-    lucide.createIcons({ attrs: { class: ['lucide'] }, nameAttr: 'data-lucide' });
-};
-                // Remove any clones injected by a previous initVideoCinema call
-                const track = document.getElementById('vcineTrack');
-                if (track) track.querySelectorAll('[data-clone]').forEach(el => el.remove());
-                setTimeout(initVideoCinema, 100);
-            }, 400);
         }
 
         // ── PROJECT COMPACT CARDS SHOW/HIDE LOGIC ──
@@ -1261,8 +1142,8 @@ function initIcons(container) {
             container.querySelectorAll('[id^="details-"]').forEach(block => {
                 const active = block.id === 'details-' + projectType;
                 block.classList.toggle('hidden', !active);
-                const vid = block.querySelector('video');
-                if (vid) { if (active) vid.play().catch(() => {}); else vid.pause(); }
+                if (active) showPosters(block);
+                block.querySelectorAll('video').forEach(vid => { if (active) vid.play().catch(() => {}); else vid.pause(); });
             });
 
             // CRITICAL: Trigger resize event to force dynamic layout elements
@@ -1283,8 +1164,7 @@ function initIcons(container) {
 
             // Pause and rewind case videos on exit (keep their source so they replay next time)
             container.querySelectorAll('[id^="details-"]').forEach(block => {
-                const vid = block.querySelector('video');
-                if (vid) { vid.pause(); vid.currentTime = 0; }
+                block.querySelectorAll('video').forEach(vid => { vid.pause(); vid.currentTime = 0; });
                 block.classList.add('hidden');
             });
 
@@ -1373,5 +1253,9 @@ function initIcons(container) {
             window.addEventListener('mouseup', onRelease);
             window.addEventListener('touchend', onRelease);
         })();
-        
-    
+
+        // app/layout.tsx holds early taps until this script is ready; let the last one through now
+        (function() {
+            const ready = () => { if (window.__pageReady) window.__pageReady(); };
+            document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', ready) : ready();
+        })();
